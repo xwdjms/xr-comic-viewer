@@ -1,0 +1,44 @@
+# ---- Gradle / Android 构建产物 ----
+.gradle/
+build/
+app/build/
+*/build/
+.cxx/
+local.properties
+captures/
+.externalNativeBuild/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+output.json
+
+# ---- IDE ----
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.swp
+
+# ---- Kotlin / Java ----
+*.log
+hs_err_pid*
+replay_pid*
+
+# ---- 签名密钥与凭据（绝不入库）----
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+.env
+.env.*
+
+# ---- 模型权重缓存（由构建脚本下载，不入库）----
+# 说明：app/src/main/assets/depth/zipdepth_256_int8dr.tflite 需要入库，
+# 所以这里不排除 assets；只排除运行时下载的缓存目录。
+app/src/main/assets/cache/
+
+# ---- SHARP 模型完整权重不入库：源码只保留 model-parts/v81/ 分片，由 Gradle 构建时合并到 build/generated ----
+app/src/main/assets/models/

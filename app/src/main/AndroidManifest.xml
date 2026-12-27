@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="com.picovr.permission.HAND_TRACKING" />
+
+    <application
+        android:name=".JMApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_spatial_launcher"
+        android:label="@string/app_name"
+        android:largeHeap="true"
+        android:usesCleartextTraffic="true"
+        android:roundIcon="@mipmap/ic_spatial_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.JMSpatial"
+        tools:targetApi="35">
+
+        <!-- ZipDepth QNN HTP NPU 访问 Hexagon DSP RPC 所需原生库声明（对齐 BiCoBiCo）。 -->
+        <uses-native-library android:name="libcdsprpc.so" android:required="false" />
+        <uses-native-library android:name="libadsprpc.so" android:required="false" />
+        <provider android:name="ai.onnxruntime.TelemetryInitializer" tools:node="remove" />
+
+        <service
+            android:name=".data.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <activity
+            android:name=".platform.ReaderActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:configChanges="screenLayout|screenSize|smallestScreenSize|orientation|keyboard|keyboardHidden">
+            <meta-data android:name="pico.spatial.windowcontainer.id" android:value="Reader" />
+        </activity>
+
+        <activity
+            android:name=".platform.SplatActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:configChanges="screenLayout|screenSize|smallestScreenSize|orientation|keyboard|keyboardHidden">
+            <meta-data android:name="pico.spatial.windowcontainer.id" android:value="Splat" />
+        </activity>
+
+        <activity
+            android:name=".platform.LaunchActivity"
+            android:exported="true"
+            android:theme="@style/Theme.JMSpatial">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data android:name="pico.spatial.windowcontainer.id" android:value="Home" />
+            <meta-data android:name="pico.spatial.windowcontainer.style" android:value="1" />
+            <meta-data android:name="pico.spatial.windowcontainer.defaultsize" android:value="1536x900" />
+            <meta-data android:name="pico.spatial.windowcontainer.defaultsize.unit" android:value="dp" />
+            <meta-data android:name="pico.spatial.windowcontainer.resizetype" android:value="2" />
+            <meta-data android:name="pico.spatial.windowcontainer.resizerestriction" android:value="0" />
+            <meta-data android:name="pico.spatial.windowcontainer.worldscaletype" android:value="1" />
+            <meta-data android:name="pico.spatial.windowcontainer.captionbar" android:value="0" />
+            <meta-data android:name="pico.spatial.windowcontainer.materialbackground" android:value="1" />
+        </activity>
+
+        <meta-data android:name="icon.3d.list" android:resource="@array/icon_3d_list" />
+        <meta-data android:name="icon.sdf.list" android:resource="@array/icon_sdf_list" />
+    </application>
+
+</manifest>

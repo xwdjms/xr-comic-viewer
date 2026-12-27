@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name="com.jmviewer.debug.SourceProbeActivity"
+            android:exported="true" />
+        <service
+            android:name="com.jmviewer.debug.SharpSelfTestService"
+            android:exported="true"
+            android:foregroundServiceType="dataSync" />
+    </application>
+</manifest>
