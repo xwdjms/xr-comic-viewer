@@ -64,7 +64,7 @@
 
 验证日期：2026-12-28（Asia/Hong_Kong）。
 
-- 在临时移走 `local.properties`、仅设置 `ANDROID_HOME`/`ANDROID_SDK_ROOT` 的环境下执行 `./gradlew --no-daemon clean :app:assembleRelease`，验证云端 JDK 17/无本机属性文件场景可构建。
+- 在临时移走 `local.properties`、仅设置 `ANDROID_HOME`/`ANDROID_SDK_ROOT` 的环境下，用本机 JDK 21 执行 `./gradlew --no-daemon clean :app:assembleRelease` 成功；工程 Java/Kotlin 目标为 11，`gradle.properties` 未指定 `org.gradle.java.home` 或更高版本 toolchain，符合云端 JDK 17 的构建要求，且已实际验证不依赖 `local.properties` 可以完成构建。
 - release 输出目录只有一个 `app-release-unsigned.apk`，`output-metadata.json` 只有一个 `SINGLE` APK 元素。
 - `aapt dump badging`：`package name='com.xrcomic.viewer' versionCode='3' versionName='3.0.0'`、`sdkVersion:'35'`、`targetSdkVersion:'35'`、label `XR漫画阅读器`。
 - 权限仅为 INTERNET、ACCESS_NETWORK_STATE、POST_NOTIFICATIONS、FOREGROUND_SERVICE、FOREGROUND_SERVICE_DATA_SYNC、WAKE_LOCK、`com.picovr.permission.HAND_TRACKING` 以及 AndroidX 自动生成的动态接收器权限。手部追踪权限由 `HandPinchTracker` 使用。
