@@ -17,6 +17,7 @@ PICO Spatial（安卓 XR / PICO OS 6）通用漫画阅读器，基于原 `jmview
 - **看漫画成为首页**：内置规则顺序调整为「看漫画、腾讯漫画、漫客栈、知音漫客、Comick、优酷漫画」，首次安装默认启用看漫画；旧版本升级时会一次性把旧默认源「优酷漫画」迁移到看漫画并重排列表，用户手动选过的其他源会被保留。
 - **优酷漫画移到列表最后**：保留规则与功能，只调整内置顺序。
 - **移除检查更新**：设置页不再显示「更新」分组与「检测更新」按钮，代码中删除 `UpdateChecker`、相关 ViewModel 调用和单测，应用不再请求 GitHub Releases API。
+- **内置规则仓库入口**：设置页新增「规则来源（仓库）」，内置 `venera-app/venera-configs`、`token1008/venera-cn-64bit`、`handahao666-boop/venera_comic_source`、`NONO-ChisaKotegawa/venera-sources` 四个公开仓库链接，每个都支持「打开」和「复制」，用户可继续在仓库中找单个 `.js` 规则并回到上方导入。
 - **全新书本 × XR 图标**：靛蓝星空与柔和径向光晕上，一本打开的书展开发光书页，青紫全息 XR 光环从书脊升起，配暖橙书签与星芒；使用 `pico-cli project icon create` 生成 3D 图层、SDF 与自适应图标资源。交付预览见 [docs/icon-book-3.1.0.png](docs/icon-book-3.1.0.png)。
 
 ## 本次改造
@@ -68,9 +69,10 @@ PICO Spatial（安卓 XR / PICO OS 6）通用漫画阅读器，基于原 `jmview
 ### 更换或增加其他规则
 
 1. 打开 **XR漫画阅读器** → 设置 → 漫画源。
-2. 把规则地址粘贴到「规则脚本 URL」输入框，点「从链接导入」；或先在本机保存 `.js`，把脚本全文粘贴到下方输入框后点「导入脚本」。
-3. 成功后会自动启用；回到发现/搜索页即可使用。
-4. 若头显无法直接访问 `raw.githubusercontent.com`，可在能访问 GitHub 的电脑上打开规则地址，保存 `.js` 后通过粘贴导入。默认的看漫画及另外五条规则已经随 APK 内置，无需这一步。
+2. 设置页的 **「规则来源（仓库）」** 已内置 4 个公开规则仓库：`venera-app/venera-configs`、`token1008/venera-cn-64bit`、`handahao666-boop/venera_comic_source`、`NONO-ChisaKotegawa/venera-sources`。可直接点「打开」在浏览器查看，或点「复制」复制仓库地址。
+3. 进入仓库后选单个 `.js` 规则，把 Raw 地址粘贴到上方「规则脚本 URL」点「从链接导入」；或复制脚本全文粘贴到「导入脚本」。
+4. 成功后会自动启用；回到发现/搜索页即可使用。
+5. 若头显无法直接访问 `raw.githubusercontent.com`，可在能访问 GitHub 的电脑上打开规则地址，保存 `.js` 后通过粘贴导入。默认的看漫画及另外五条规则已经随 APK 内置，无需这一步。
 
 > 说明：其他站点规则（如 MangaDex）当前可能受站点 Cloudflare/Edge Challenge 限制而无法直接用；Manhuaren 规则在当前版本实测返回空结果。只把经过验证的规则放在上面作为推荐。
 

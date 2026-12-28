@@ -1,5 +1,7 @@
 package com.jmviewer.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,6 +44,32 @@ import com.pico.spatial.ui.design.TextField
 private val READ_MODE_LABELS = listOf("从左到右", "从右到左")
 private val LAYOUT_LABELS = listOf("单页", "双页", "连续")
 
+private data class RuleRepo(val name: String, val url: String, val note: String)
+
+/** 公开的 Venera 兼容规则仓库；只作为浏览器入口，不自动下载或执行任何脚本。 */
+private val RULE_REPOS = listOf(
+    RuleRepo(
+        name = "venera-app/venera-configs",
+        url = "https://github.com/venera-app/venera-configs",
+        note = "Venera 官方规则库",
+    ),
+    RuleRepo(
+        name = "token1008/venera-cn-64bit",
+        url = "https://github.com/token1008/venera-cn-64bit",
+        note = "中文规则聚合 · sources-direct",
+    ),
+    RuleRepo(
+        name = "handahao666-boop/venera_comic_source",
+        url = "https://github.com/handahao666-boop/venera_comic_source",
+        note = "社区中文漫画源合集",
+    ),
+    RuleRepo(
+        name = "NONO-ChisaKotegawa/venera-sources",
+        url = "https://github.com/NONO-ChisaKotegawa/venera-sources",
+        note = "社区中文漫画源合集",
+    ),
+)
+
 @Composable
 internal fun SettingsPane(settings: SettingsViewModel) {
     val tick by settings.refresh.collectAsState()
@@ -50,6 +80,9 @@ internal fun SettingsPane(settings: SettingsViewModel) {
     var scriptText by remember { mutableStateOf("") }
     var importing by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
+    var repoStatus by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val currentVersion = remember { settings.currentVersionName() }
 
     Column(
@@ -173,6 +206,60 @@ internal fun SettingsPane(settings: SettingsViewModel) {
             }
             if (status.isNotBlank()) {
                 Text(status, color = secondary, fontSize = 13.sp)
+            }
+        }
+
+        Group("规则来源（仓库）") {
+            Text(
+                "想找更多漫画源？打开下面的公开仓库，进入仓库后选择单个 .js 规则：复制 Raw 链接粘贴到上方「规则脚本 URL」，或复制脚本全文粘贴到「导入脚本」。",
+                color = secondary,
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
+            )
+            RULE_REPOS.forEach { repo ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            repo.name,
+                            color = primary,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            repo.note,
+                            color = secondary,
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Action(label = "打开", onClick = {
+                        repoStatus = "正在打开：${repo.name}"
+                        runCatching { uriHandler.openUri(repo.url) }.onFailure {
+                            repoStatus = "无法打开浏览器，请点「复制」后手动访问：${repo.url}"
+                        }
+                    })
+                    Action(label = "复制", onClick = {
+                        runCatching {
+                            val clipboard = context.getSystemService(ClipboardManager::class.java)
+                            clipboard?.setPrimaryClip(
+                                ClipData.newPlainText("规则仓库链接", repo.url),
+                            )
+                            repoStatus = "已复制仓库链接：${repo.url}"
+                        }.onFailure {
+                            repoStatus = "复制失败，请手动访问：${repo.url}"
+                        }
+                    })
+                }
+            }
+            if (repoStatus.isNotBlank()) {
+                Text(repoStatus, color = secondary, fontSize = 13.sp)
             }
         }
 
