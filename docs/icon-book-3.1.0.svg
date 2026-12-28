@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+
+<defs>
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#050A20"/>
+    <stop offset="0.40" stop-color="#0C1640"/>
+    <stop offset="0.76" stop-color="#191553"/>
+    <stop offset="1" stop-color="#2B1669"/>
+  </linearGradient>
+  <radialGradient id="bgGlow" cx="50%" cy="41%" r="58%">
+    <stop offset="0" stop-color="#6B5BFF" stop-opacity="0.50"/>
+    <stop offset="0.42" stop-color="#3935B8" stop-opacity="0.22"/>
+    <stop offset="1" stop-color="#0A0E2A" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="warmGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#FF7A66" stop-opacity="0.24"/>
+    <stop offset="1" stop-color="#FF7A66" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="coolGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#42D9FF" stop-opacity="0.22"/>
+    <stop offset="1" stop-color="#42D9FF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5AE8FF"/>
+    <stop offset="0.48" stop-color="#6F9DFF"/>
+    <stop offset="1" stop-color="#B77BFF"/>
+  </linearGradient>
+  <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#70E9FF" stop-opacity="0"/>
+    <stop offset="0.55" stop-color="#72D9FF" stop-opacity="0.40"/>
+    <stop offset="1" stop-color="#9C7BFF" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="coverGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6249E8"/>
+    <stop offset="0.50" stop-color="#38229F"/>
+    <stop offset="1" stop-color="#1B1159"/>
+  </linearGradient>
+  <linearGradient id="pageLeftGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="0.52" stop-color="#F3EFFF"/>
+    <stop offset="1" stop-color="#D8D1FF"/>
+  </linearGradient>
+  <linearGradient id="pageRightGrad" x1="1" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="0.52" stop-color="#F4F0FF"/>
+    <stop offset="1" stop-color="#DCD6FF"/>
+  </linearGradient>
+  <linearGradient id="pageSheen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#A9E7FF" stop-opacity="0.45"/>
+    <stop offset="0.42" stop-color="#C8C0FF" stop-opacity="0.10"/>
+    <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="stackGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#C3BAFF"/>
+    <stop offset="1" stop-color="#8576DF"/>
+  </linearGradient>
+  <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFB07A"/>
+    <stop offset="0.55" stop-color="#FF766D"/>
+    <stop offset="1" stop-color="#FF4F86"/>
+  </linearGradient>
+  <linearGradient id="gutterLeft" x1="512" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#4A35A8" stop-opacity="0.34"/>
+    <stop offset="0.42" stop-color="#6857CE" stop-opacity="0.10"/>
+    <stop offset="1" stop-color="#6857CE" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="gutterRight" x1="512" y1="0" x2="664" y2="0" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#4A35A8" stop-opacity="0.34"/>
+    <stop offset="0.42" stop-color="#6857CE" stop-opacity="0.10"/>
+    <stop offset="1" stop-color="#6857CE" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="spineGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#9B8EFF"/>
+    <stop offset="0.55" stop-color="#6B5CD9"/>
+    <stop offset="1" stop-color="#3B2D9C"/>
+  </linearGradient>
+  <linearGradient id="pageEdge" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+    <stop offset="0.6" stop-color="#E6D8FF" stop-opacity="0.55"/>
+    <stop offset="1" stop-color="#B59FFF" stop-opacity="0.15"/>
+  </linearGradient>
+  <filter id="blur4" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="4"/>
+  </filter>
+  <filter id="blur8" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="8"/>
+  </filter>
+  <filter id="blur14" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="14"/>
+  </filter>
+  <filter id="blur22" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="22"/>
+  </filter>
+  <filter id="ringGlow" x="-60%" y="-80%" width="220%" height="260%">
+    <feGaussianBlur stdDeviation="15" result="blur"/>
+    <feMerge>
+      <feMergeNode in="blur"/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+  <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="7" result="blur"/>
+    <feMerge>
+      <feMergeNode in="blur"/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+</defs>
+
+<defs>
+  <path id="leftPagePath" d="M 512 478 C 438 410 304 372 184 382 C 164 384 150 398 148 418 L 140 704 C 139 718 149 726 163 724 C 300 708 424 746 506 808 Q 512 812 512 802 Z"/>
+  <path id="rightPagePath" d="M 512 478 C 586 410 720 372 840 382 C 860 384 874 398 876 418 L 884 704 C 885 718 875 726 861 724 C 724 708 600 746 518 808 Q 512 812 512 802 Z"/>
+</defs>
+
+<g id="background">
+  <rect width="1024" height="1024" fill="url(#bgGrad)"/>
+  <rect width="1024" height="1024" fill="url(#bgGlow)"/>
+  <circle cx="842" cy="872" r="330" fill="url(#warmGlow)"/>
+  <circle cx="170" cy="188" r="310" fill="url(#coolGlow)"/>
+  <circle cx="512" cy="460" r="392" fill="none" stroke="#A8B7FF" stroke-width="1.6" opacity="0.075"/>
+  <circle cx="512" cy="460" r="456" fill="none" stroke="#A8B7FF" stroke-width="1.2" opacity="0.045"/>
+  <ellipse cx="512" cy="362" rx="290" ry="230" fill="#6750FF" opacity="0.16" filter="url(#blur22)"/>
+  <circle cx="806" cy="814" r="102" fill="#FF866C" opacity="0.07" filter="url(#blur22)"/>
+  <circle cx="71.1" cy="147.3" r="2.4" fill="#D8ECFF" opacity="0.28"/><circle cx="185.4" cy="147.3" r="1.6" fill="#D8ECFF" opacity="0.55"/><circle cx="193.3" cy="719.0" r="1.2" fill="#D9D2FF" opacity="0.28"/><circle cx="245.3" cy="584.7" r="1.2" fill="#FFF0D2" opacity="0.23"/><circle cx="368.7" cy="232.4" r="2.4" fill="#D8ECFF" opacity="0.39"/><circle cx="250.1" cy="242.4" r="3.0" fill="#D8ECFF" opacity="0.52"/><circle cx="922.2" cy="808.2" r="2.0" fill="#D8ECFF" opacity="0.28"/><circle cx="816.1" cy="945.0" r="1.2" fill="#D9D2FF" opacity="0.26"/><circle cx="845.0" cy="637.5" r="1.6" fill="#FFF0D2" opacity="0.32"/><circle cx="719.8" cy="221.4" r="1.6" fill="#FFF0D2" opacity="0.44"/><circle cx="815.9" cy="919.8" r="1.2" fill="#FFF0D2" opacity="0.58"/><circle cx="870.4" cy="554.5" r="3.0" fill="#FFF0D2" opacity="0.61"/><circle cx="144.5" cy="220.4" r="3.0" fill="#D8ECFF" opacity="0.39"/><circle cx="336.2" cy="808.7" r="1.6" fill="#D8ECFF" opacity="0.27"/><circle cx="783.7" cy="449.7" r="1.2" fill="#D8ECFF" opacity="0.48"/><circle cx="302.0" cy="839.5" r="1.2" fill="#D8ECFF" opacity="0.66"/><circle cx="832.1" cy="477.9" r="2.4" fill="#D9D2FF" opacity="0.5"/><circle cx="94.4" cy="146.9" r="1.6" fill="#D9D2FF" opacity="0.59"/><circle cx="686.4" cy="930.6" r="1.2" fill="#FFF0D2" opacity="0.34"/><circle cx="375.2" cy="55.2" r="2.4" fill="#FFF0D2" opacity="0.49"/><circle cx="219.2" cy="86.0" r="1.2" fill="#D9D2FF" opacity="0.48"/><circle cx="105.2" cy="603.7" r="1.6" fill="#FFF0D2" opacity="0.58"/><circle cx="265.2" cy="222.1" r="3.0" fill="#D9D2FF" opacity="0.43"/><circle cx="800.6" cy="341.6" r="2.0" fill="#FFF0D2" opacity="0.28"/>
+</g>
+
+<g id="foreground">
+  <!-- ambient halo -->
+  <ellipse cx="512" cy="352" rx="248" ry="162" fill="#6A50FF" opacity="0.24" filter="url(#blur22)"/>
+  <ellipse cx="512" cy="352" rx="120" ry="138" fill="#4EDCFF" opacity="0.10" filter="url(#blur22)"/>
+
+  <!-- vertical portal beam -->
+  <rect x="505" y="128" width="14" height="310" rx="7" fill="url(#beamGrad)" opacity="0.74" filter="url(#blur8)"/>
+
+  <!-- holographic XR ring behind the book -->
+  <g transform="rotate(-9 512 346)">
+    <ellipse cx="512" cy="346" rx="180" ry="108" fill="none" stroke="url(#ringGrad)" stroke-width="20" opacity="0.95" filter="url(#ringGlow)"/>
+    <ellipse cx="512" cy="346" rx="180" ry="108" fill="none" stroke="url(#ringGrad)" stroke-width="15"/>
+    <ellipse cx="512" cy="346" rx="180" ry="108" fill="none" stroke="#ECFDFF" stroke-width="2.2" opacity="0.45" stroke-dasharray="250 120 120 260"/>
+    <ellipse cx="512" cy="346" rx="153" ry="86" fill="none" stroke="#E8F8FF" stroke-width="2.2" opacity="0.26"/>
+    <ellipse cx="512" cy="346" rx="207" ry="131" fill="none" stroke="#95E5FF" stroke-width="2.4" opacity="0.42" stroke-linecap="round" stroke-dasharray="0.5 19"/>
+    <circle cx="332" cy="360" r="7" fill="#E7FBFF"/>
+    <circle cx="692" cy="332" r="6" fill="#D7E2FF"/>
+    <circle cx="512" cy="238" r="5.5" fill="#FFE7C4"/>
+  </g>
+
+  <!-- central spark above the open pages -->
+  <g filter="url(#softGlow)">
+    <path d="M 512.0 304.0 Q 519.0 333.0 548.0 340.0 Q 519.0 347.0 512.0 376.0 Q 505.0 347.0 476.0 340.0 Q 505.0 333.0 512.0 304.0 Z" fill="#F2FDFF" opacity="0.96"/>
+    <path d="M 512.0 321.0 Q 516.0 336.0 531.0 340.0 Q 516.0 344.0 512.0 359.0 Q 508.0 344.0 493.0 340.0 Q 508.0 336.0 512.0 321.0 Z" fill="#FFFFFF"/>
+    <circle cx="512" cy="340" r="5" fill="#FFFFFF"/>
+  </g>
+
+  <!-- soft ground shadow -->
+  <ellipse cx="512" cy="836" rx="342" ry="42" fill="#020617" opacity="0.62" filter="url(#blur14)"/>
+
+  <!-- hardcover (scaled behind pages so it reads as a real book cover) -->
+  <g transform="translate(512 620) scale(1.055) translate(-512 -620) translate(0 8)">
+    <path d="M 512 478 C 438 410 304 372 184 382 C 164 384 150 398 148 418 L 140 704 C 139 718 149 726 163 724 C 300 708 424 746 506 808 Q 512 812 512 802 Z" fill="url(#coverGrad)"/>
+    <path d="M 512 478 C 586 410 720 372 840 382 C 860 384 874 398 876 418 L 884 704 C 885 718 875 726 861 724 C 724 708 600 746 518 808 Q 512 812 512 802 Z" fill="url(#coverGrad)"/>
+  </g>
+  <g transform="translate(512 620) scale(1.055) translate(-512 -620) translate(0 8)" fill="none" stroke="#9887FF" stroke-width="3" opacity="0.55">
+    <path d="M 512 478 C 438 410 304 372 184 382 C 164 384 150 398 148 418 L 140 704 C 139 718 149 726 163 724 C 300 708 424 746 506 808 Q 512 812 512 802 Z"/>
+    <path d="M 512 478 C 586 410 720 372 840 382 C 860 384 874 398 876 418 L 884 704 C 885 718 875 726 861 724 C 724 708 600 746 518 808 Q 512 812 512 802 Z"/>
+  </g>
+
+  <!-- page block thickness -->
+  <use href="#leftPagePath" transform="translate(0 15)" fill="#7D69D9"/>
+  <use href="#rightPagePath" transform="translate(0 15)" fill="#7D69D9"/>
+  <use href="#leftPagePath" transform="translate(0 8)" fill="url(#stackGrad)"/>
+  <use href="#rightPagePath" transform="translate(0 8)" fill="url(#stackGrad)"/>
+
+  <!-- open pages -->
+  <use href="#leftPagePath" fill="url(#pageLeftGrad)"/>
+  <use href="#rightPagePath" fill="url(#pageRightGrad)"/>
+  <use href="#leftPagePath" fill="url(#pageSheen)" opacity="0.78"/>
+  <use href="#rightPagePath" fill="url(#pageSheen)" opacity="0.78"/>
+  <use href="#leftPagePath" fill="url(#gutterLeft)"/>
+  <use href="#rightPagePath" fill="url(#gutterRight)"/>
+
+  <!-- page edge highlights -->
+  <path d="M 512 478 C 438 410 304 372 184 382 C 164 384 150 398 148 418" fill="none" stroke="url(#pageEdge)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 512 478 C 586 410 720 372 840 382 C 860 384 874 398 876 418" fill="none" stroke="url(#pageEdge)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 163 724 C 300 708 424 746 506 808" fill="none" stroke="#FFFFFF" stroke-width="2.2" opacity="0.55"/>
+  <path d="M 861 724 C 724 708 600 746 518 808" fill="none" stroke="#FFFFFF" stroke-width="2.2" opacity="0.55"/>
+
+  <!-- subtle text lines on the pages -->
+  <g fill="none" stroke="#8F80D8" stroke-width="9" stroke-linecap="round" opacity="0.38">
+    <path d="M 466 565 L 246 492"/>
+    <path d="M 464 619 L 232 547"/>
+    <path d="M 462 671 L 256 604"/>
+    <path d="M 558 565 L 778 492"/>
+    <path d="M 560 619 L 792 547"/>
+    <path d="M 562 671 L 768 604"/>
+  </g>
+
+  <!-- spine crease -->
+  <path d="M 512 478 Q 507 640 512 802" fill="none" stroke="#3B2D8C" stroke-width="8" opacity="0.34" filter="url(#blur4)"/>
+  <path d="M 512 478 L 512 802" fill="none" stroke="url(#spineGrad)" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M 509 506 L 509 786" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.30"/>
+
+  <!-- coral bookmark ribbon (warm accent echoing the old brand) -->
+  <path d="M 548 782 C 551 822 555 858 551 890 L 570 872 L 591 894 C 583 854 580 818 574 780 Z" fill="#1B1159" opacity="0.30" transform="translate(5 8)" filter="url(#blur4)"/>
+  <path d="M 548 782 C 551 822 555 858 551 890 L 570 872 L 591 894 C 583 854 580 818 574 780 Z" fill="url(#ribbonGrad)"/>
+  <path d="M 553 788 C 556 824 559 854 558 873" fill="none" stroke="#FFD6C6" stroke-width="2.2" stroke-linecap="round" opacity="0.68"/>
+
+  <!-- sparkles and light motes -->
+  <g filter="url(#softGlow)">
+    <path d="M 244.0 214.0 Q 249.2 232.8 268.0 238.0 Q 249.2 243.2 244.0 262.0 Q 238.8 243.2 220.0 238.0 Q 238.8 232.8 244.0 214.0 Z" fill="#D9F6FF" opacity="0.92"/>
+    <path d="M 796.0 196.0 Q 800.0 210.0 814.0 214.0 Q 800.0 218.0 796.0 232.0 Q 792.0 218.0 778.0 214.0 Q 792.0 210.0 796.0 196.0 Z" fill="#FFE7C2" opacity="0.90"/>
+    <path d="M 858.0 459.0 Q 861.0 469.0 871.0 472.0 Q 861.0 475.0 858.0 485.0 Q 855.0 475.0 845.0 472.0 Q 855.0 469.0 858.0 459.0 Z" fill="#E5DDFF" opacity="0.82"/>
+    <path d="M 174.0 486.0 Q 177.2 496.8 188.0 500.0 Q 177.2 503.2 174.0 514.0 Q 170.8 503.2 160.0 500.0 Q 170.8 496.8 174.0 486.0 Z" fill="#BDEBFF" opacity="0.80"/>
+  </g>
+  <g fill="#DDF6FF">
+    <circle cx="288" cy="286" r="3" opacity="0.70"/>
+    <circle cx="752" cy="280" r="2.6" opacity="0.62"/>
+    <circle cx="836" cy="424" r="2.5" opacity="0.55"/>
+    <circle cx="198" cy="454" r="2.5" opacity="0.58"/>
+    <circle cx="700" cy="182" r="2.2" opacity="0.52"/>
+    <circle cx="322" cy="182" r="2.1" opacity="0.48"/>
+  </g>
+</g>
+
+</svg>

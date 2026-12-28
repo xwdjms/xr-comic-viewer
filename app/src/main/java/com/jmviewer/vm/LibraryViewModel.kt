@@ -6,8 +6,6 @@ import com.jmviewer.JMApp
 import com.jmviewer.data.DownloadEntry
 import com.jmviewer.data.FavoriteEntry
 import com.jmviewer.data.HistoryEntry
-import com.jmviewer.update.UpdateChecker
-import com.jmviewer.update.UpdateCheckResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -82,13 +80,7 @@ class SettingsViewModel : ViewModel() {
 
     fun currentVersionName(): String = runCatching {
         app.packageManager.getPackageInfo(app.packageName, 0).versionName.orEmpty()
-    }.getOrNull()?.takeIf { it.isNotBlank() } ?: "3.0.0"
-
-    fun checkForUpdate(onResult: (UpdateCheckResult) -> Unit) {
-        viewModelScope.launch {
-            onResult(UpdateChecker.checkUpdate(currentVersionName()))
-        }
-    }
+    }.getOrNull()?.takeIf { it.isNotBlank() } ?: "3.1.0"
 
     /** 导入规则脚本（粘贴或文件内容），完成后刷新源列表。 */
     fun importSource(script: String, onResult: (String, Boolean) -> Unit) {

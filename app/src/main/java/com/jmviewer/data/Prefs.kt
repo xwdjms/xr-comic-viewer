@@ -19,6 +19,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_BUNDLED_RULES_SEEDED, false)
         set(v) = sp.edit().putBoolean(KEY_BUNDLED_RULES_SEEDED, v).apply()
 
+    /** 内置规则列表布局版本；v3.1.0 起看漫画排首位、优酷漫画排末位（只迁移一次）。 */
+    var bundledRulesLayoutVersion: Int
+        get() = sp.getInt(KEY_BUNDLED_RULES_LAYOUT_VERSION, 0)
+        set(v) = sp.edit().putInt(KEY_BUNDLED_RULES_LAYOUT_VERSION, v).apply()
+
     /** 阅读方向：true = 从右往左（日漫） */
     var rightToLeft: Boolean
         get() = sp.getBoolean(KEY_RTL, true)
@@ -77,6 +82,7 @@ class Prefs(context: Context) {
     private companion object {
         const val KEY_ACTIVE_SOURCE = "active_source"
         const val KEY_BUNDLED_RULES_SEEDED = "bundled_rules_seeded"
+        const val KEY_BUNDLED_RULES_LAYOUT_VERSION = "bundled_rules_layout_version"
         const val KEY_RTL = "rtl"
         const val KEY_READ_MODE = "read_mode"
         const val KEY_PAGE_LAYOUT = "page_layout"

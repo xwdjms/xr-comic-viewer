@@ -19,7 +19,7 @@
 | 技术栈（VibeLab 表单） | Android Spatial |
 | 应用名称 | XR漫画阅读器 |
 | 正式包名 | `com.xrcomic.viewer`（首次提交后不再修改） |
-| 版本 | `versionName 3.0.0` / `versionCode 3` |
+| 版本 | `versionName 3.1.0` / `versionCode 4` |
 
 ## 工程通用要求
 
@@ -66,9 +66,14 @@
 
 - 在临时移走 `local.properties`、仅设置 `ANDROID_HOME`/`ANDROID_SDK_ROOT` 的环境下，用本机 JDK 21 执行 `./gradlew --no-daemon clean :app:assembleRelease` 成功；工程 Java/Kotlin 目标为 11，`gradle.properties` 未指定 `org.gradle.java.home` 或更高版本 toolchain，符合云端 JDK 17 的构建要求，且已实际验证不依赖 `local.properties` 可以完成构建。
 - release 输出目录只有一个 `app-release-unsigned.apk`，`output-metadata.json` 只有一个 `SINGLE` APK 元素。
-- `aapt dump badging`：`package name='com.xrcomic.viewer' versionCode='3' versionName='3.0.0'`、`sdkVersion:'35'`、`targetSdkVersion:'35'`、label `XR漫画阅读器`。
+- `aapt dump badging`：`package name='com.xrcomic.viewer' versionCode='4' versionName='3.1.0'`、`sdkVersion:'35'`、`targetSdkVersion:'35'`、label `XR漫画阅读器`。
 - 权限仅为 INTERNET、ACCESS_NETWORK_STATE、POST_NOTIFICATIONS、FOREGROUND_SERVICE、FOREGROUND_SERVICE_DATA_SYNC、WAKE_LOCK、`com.picovr.permission.HAND_TRACKING` 以及 AndroidX 自动生成的动态接收器权限。手部追踪权限由 `HandPinchTracker` 使用。
 - APK 内含 6 条规则脚本 `assets/rules/{ykmh,kanman,acqq,mkzhan,zymk,comick}.js` 与 `assets/venera/_venera_.js`、`xr_bridge.js`。
+- 3.1.0 起默认漫画源为「看漫画」（`kanman`），内置列表顺序为看漫画、腾讯漫画、漫客栈、知音漫客、Comick、优酷漫画；发现页与设置页均使用这一顺序，旧安装升级时执行一次性布局/默认源迁移。
+- 设置页「更新」分组与 `UpdateChecker`、更新检查 ViewModel 调用及对应测试均已删除，应用不请求 GitHub Releases API。
+- 新图标为书本 × XR 主题：`icon_3d_layer_0/1.png`、`icon_3d_sdf_0/1.png` 由 `pico-cli project icon create` 生成，`mipmap-xxxhdpi/ic_spatial_launcher.png` 为合成启动器图标；自适应图标 foreground 使用 `icon_3d_layer_1`。
+- 3.1.0 本地验收：`clean testDebugUnitTest :app:assembleDebug :app:assembleRelease` 全部成功（11 个单元测试，0 失败）；release APK 为 865,110,534 bytes，debug APK 为 879,755,475 bytes，模型 5 个条目 SHA-256 与源文件一致；release 中按像素哈希确认 5 个新书本图标资源均在包内且不包含旧 foreground；release DEX 中检索不到 `UpdateChecker`、`checkForUpdate`、`检测更新`、`检查更新`、`SourceProbeActivity`。
+- 头显实测（B3110）：安装 3.1.0 后验证全新数据默认 `active_source=kanman`，索引顺序为 `kanman, acqq, mkzhan, zymk, comick, ykmh`；模拟旧 3.0.0 状态（`active_source=ykmh`、旧顺序、无布局版本）启动后自动迁移为 `kanman`、`bundled_rules_layout_version=2` 并将 `ykmh` 排到最后。测试结束后头显数据保持在新版默认状态。
 - release APK 与所有 `classes*.dex` 均不包含 debug-only 的 `SourceProbeActivity`。
 - debug 自检页只存在于 `app/src/debug/`，不会进入 release。
 

@@ -105,13 +105,8 @@ class SourceManager(
     private val _activeKey = MutableStateFlow("")
     val activeKey: StateFlow<String> = _activeKey.asStateFlow()
 
-    /** 随 APK 内置的 6 条实测可用规则；用户可切换、删除，也可一键恢复。 */
+    /** 随 APK 内置的 6 条实测可用规则；看漫画排第一并作为默认首页，优酷漫画排最后。 */
     private val bundledRules = listOf(
-        SourceDescriptor(
-            key = "ykmh", name = "优酷漫画", version = "1.0.0",
-            url = "https://raw.githubusercontent.com/venera-app/venera-configs/main/ykmh.js",
-            minAppVersion = "1.4.0", explore = listOf("优酷漫画"),
-        ),
         SourceDescriptor(
             key = "kanman", name = "看漫画", version = "1.0.0",
             url = "https://raw.githubusercontent.com/token1008/venera-cn-64bit/main/sources-direct/kanman.js",
@@ -157,10 +152,16 @@ class SourceManager(
             url = "https://raw.githubusercontent.com/venera-app/venera-configs/main/comick.js",
             minAppVersion = "1.4.0", explore = listOf("comick"),
         ),
+        SourceDescriptor(
+            key = "ykmh", name = "优酷漫画", version = "1.0.0",
+            url = "https://raw.githubusercontent.com/venera-app/venera-configs/main/ykmh.js",
+            minAppVersion = "1.4.0", explore = listOf("优酷漫画"),
+        ),
     )
 
     init {
         seedBundledRulesIfNeeded()
+        migrateBundledLayoutIfNeeded()
         val loaded = loadIndex()
         _sources.value = loaded
         val wanted = prefs.activeSource
@@ -179,16 +180,41 @@ class SourceManager(
         if (loadIndex().isNotEmpty()) return
         runCatching {
             installBundledRules(overwrite = true)
-            prefs.activeSource = "ykmh"
+            prefs.activeSource = DEFAULT_SOURCE_KEY
+            prefs.bundledRulesLayoutVersion = BUNDLED_LAYOUT_VERSION
         }
+    }
+
+    /**
+     * 3.1.0 布局迁移：看漫画设为首页、优酷漫画移到最后。
+     * 只调整已安装内置源的顺序，不恢复用户主动删除的规则，也不动自定义导入源。
+     * 旧默认首页 ykmh 只迁移一次到 kanman；用户手动选过的其他源保持不变。
+     */
+    private fun migrateBundledLayoutIfNeeded() {
+        if (prefs.bundledRulesLayoutVersion >= BUNDLED_LAYOUT_VERSION) return
+        val existing = loadIndex()
+        if (existing.isNotEmpty()) {
+            _sources.value = orderSources(existing)
+            saveIndex()
+        }
+        if (prefs.activeSource.isBlank() || prefs.activeSource == "ykmh") {
+            prefs.activeSource = DEFAULT_SOURCE_KEY
+        }
+        prefs.bundledRulesLayoutVersion = BUNDLED_LAYOUT_VERSION
+    }
+
+    private fun orderSources(list: List<SourceDescriptor>): List<SourceDescriptor> {
+        val orderedBundled = bundledRules.mapNotNull { b -> list.firstOrNull { it.key == b.key } }
+        val custom = list.filter { d -> bundledRules.none { it.key == d.key } }.sortedBy { it.name.lowercase() }
+        return orderedBundled + custom
     }
 
     /** 恢复全部内置规则（覆盖内置脚本，保留用户自己另外导入的规则）。返回内置规则数量。 */
     fun restoreBundledRules(): Int {
         installBundledRules(overwrite = true)
         if (_activeKey.value.isBlank()) {
-            _activeKey.value = "ykmh"
-            prefs.activeSource = "ykmh"
+            _activeKey.value = DEFAULT_SOURCE_KEY
+            prefs.activeSource = DEFAULT_SOURCE_KEY
         }
         return bundledRules.size
     }
@@ -205,9 +231,7 @@ class SourceManager(
             runtimes.remove(desc.key)
             existing[desc.key] = desc
         }
-        val custom = existing.values.filter { d -> bundledRules.none { it.key == d.key } }
-            .sortedBy { it.name.lowercase() }
-        _sources.value = bundledRules + custom
+        _sources.value = orderSources(existing.values.toList())
         saveIndex()
     }
 
@@ -262,9 +286,7 @@ class SourceManager(
             scriptPath(key).writeText(script)
             runtimes.remove(key)
             val next = _sources.value.filterNot { it.key == key } + desc.copy(url = desc.url.ifBlank { sourceUrl })
-            val orderedBundled = bundledRules.mapNotNull { b -> next.firstOrNull { it.key == b.key } }
-            val custom = next.filter { d -> bundledRules.none { it.key == d.key } }.sortedBy { it.name.lowercase() }
-            _sources.value = orderedBundled + custom
+            _sources.value = orderSources(next)
             saveIndex()
         }
         return desc
@@ -274,7 +296,7 @@ class SourceManager(
         val clean = url.trim()
         if (!clean.startsWith("http://") && !clean.startsWith("https://")) throw SourceException("请输入 http(s) 脚本地址")
         onStage("正在下载脚本…")
-        val text = http.newCall(Request.Builder().url(clean).header("User-Agent", "XR-Comic-Viewer/3.0").build()).execute()
+        val text = http.newCall(Request.Builder().url(clean).header("User-Agent", "XR-Comic-Viewer/3.1").build()).execute()
             .use { resp ->
                 if (!resp.isSuccessful) throw SourceException("下载失败：HTTP ${resp.code}")
                 resp.body?.string().orEmpty()
@@ -563,5 +585,10 @@ class SourceManager(
             if (!resp.isSuccessful) throw java.io.IOException("图片下载失败 HTTP ${resp.code}")
             resp.body?.bytes() ?: throw java.io.IOException("图片为空")
         }
+    }
+
+    private companion object {
+        const val DEFAULT_SOURCE_KEY = "kanman"
+        const val BUNDLED_LAYOUT_VERSION = 2
     }
 }
