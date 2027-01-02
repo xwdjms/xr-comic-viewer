@@ -62,8 +62,8 @@ android {
         applicationId = "com.xrcomic.viewer"
         minSdk = 35
         targetSdk = 35
-        versionCode = 4
-        versionName = "3.1.0"
+        versionCode = 5
+        versionName = "3.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // 同时打包 arm64（真机 HTP NPU）和 x86_64（模拟器 CPU 深度推理，模拟器进程为原生 x86_64）。

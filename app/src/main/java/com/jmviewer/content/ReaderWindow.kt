@@ -57,6 +57,7 @@ import com.jmviewer.SPLAT_WINDOW
 import com.jmviewer.panel.PanelSession
 import com.jmviewer.stereo.StereoOptions
 import com.jmviewer.ui.Action
+import com.jmviewer.ui.FeedbackPanel
 import com.jmviewer.ui.WindowName
 import com.jmviewer.ui.primary
 import com.jmviewer.ui.secondary
@@ -137,6 +138,7 @@ private fun ReaderBody(vm: ReaderViewModel, state: ReaderState) {
     var live3d by remember { mutableStateOf(false) }
     var aiFill by remember { mutableStateOf(false) }
     var panelMode by remember { mutableStateOf(false) }
+    var showFeedback by remember { mutableStateOf(false) }
     var lastRequestedSize by remember { mutableStateOf("") }
     var flingJob by remember { mutableStateOf<Job?>(null) }
 
@@ -198,19 +200,9 @@ private fun ReaderBody(vm: ReaderViewModel, state: ReaderState) {
     }
 
     // Window width follows the page aspect: single page = page width, double page = 2× width.
-    // 滚动模式（条漫）用固定的大窗，窗口不随页宽变化。
+    // 滚动模式也保持页面宽高比（只是纵向连续滚动），不再切成固定宽屏窗口。
     val pageAspect = session.singleAspect
     LaunchedEffect(pageAspect, spread, scroll, state.chapterId) {
-        if (scroll) {
-            if (lastRequestedSize == "scroll") return@LaunchedEffect
-            lastRequestedSize = "scroll"
-            with(density) {
-                SpatialContainerUtils.resizeCurrentWindowContainer(
-                    context, 860.dp.roundToPx(), (PICTURE_HEIGHT_DP + TOOLBAR_DP + STATUS_BAR_DP).dp.roundToPx(),
-                )
-            }
-            return@LaunchedEffect
-        }
         if (pageAspect <= .05f) return@LaunchedEffect
         // Snap to 0.01 so sub-pixel jitter from decoding never re-triggers a resize.
         val snapped = (pageAspect * spread * 100).roundToInt() / 100f
@@ -275,13 +267,19 @@ private fun ReaderBody(vm: ReaderViewModel, state: ReaderState) {
         vm.jumpTo(target)
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize()) {
+      Column(modifier = Modifier.fillMaxSize()) {
         // 状态/进度独立占顶部一行，不压在 3D 画面上：避开与平面网格的排序竞争，也不挡漫画。
         Box(
             modifier = Modifier.fillMaxWidth().height(STATUS_BAR_DP.dp),
             contentAlignment = Alignment.Center,
         ) {
-            ReaderStatusBadge(panels, state, scroll, session)
+            ReaderStatusBadge(panels, state, scroll, session, Modifier.align(Alignment.Center))
+            Action(
+                label = "反馈",
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
+                onClick = { showFeedback = true },
+            )
         }
 
         // ---------- 画面区：翻页模式点左/右半边翻页；滚动模式捏住上下拖 ----------
@@ -571,6 +569,36 @@ private fun ReaderBody(vm: ReaderViewModel, state: ReaderState) {
                 Text("${(strength * 100).roundToInt()}", fontSize = 13.sp, color = secondary)
             }
         }
+      }
+      if (showFeedback) {
+          val feedbackContext = buildString {
+              append("阅读器")
+              if (state.albumName.isNotBlank()) append(" · ${state.albumName}")
+              if (state.chapterName.isNotBlank()) append(" · ${state.chapterName}")
+              val currentPage = if (scroll) session.scrollPage else alignedPage
+              append(" · 第 ${currentPage + 1}/${state.total.coerceAtLeast(1)} 页")
+              append(if (scroll) " · 滚动模式" else if (doublePage) " · 双页模式" else " · 单页模式")
+              if (live3d) append(" · 实时3D")
+              if (panelMode) append(" · 分镜模式")
+          }
+          Box(
+              modifier = Modifier
+                  .fillMaxSize()
+                  .background(Color.Black.copy(alpha = .52f))
+                  .clickable(
+                      interactionSource = remember { MutableInteractionSource() },
+                      indication = null,
+                      onClick = {},
+                  ),
+              contentAlignment = Alignment.Center,
+          ) {
+              FeedbackPanel(
+                  contextHint = feedbackContext,
+                  onClose = { showFeedback = false },
+                  modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+              )
+          }
+      }
     }
 }
 
@@ -581,6 +609,7 @@ private fun ReaderStatusBadge(
     state: ReaderState,
     scroll: Boolean,
     session: ComicSession,
+    modifier: Modifier = Modifier,
 ) {
     val badgeText = when {
         panels.splatBusy -> panels.status.ifBlank { "正在生成 3DGS…" }
@@ -605,6 +634,7 @@ private fun ReaderStatusBadge(
             panels.splitBusy -> panels.splitProgress
             else -> null
         },
+        modifier = modifier,
     )
 }
 

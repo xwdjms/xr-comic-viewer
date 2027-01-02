@@ -80,7 +80,7 @@ class SettingsViewModel : ViewModel() {
 
     fun currentVersionName(): String = runCatching {
         app.packageManager.getPackageInfo(app.packageName, 0).versionName.orEmpty()
-    }.getOrNull()?.takeIf { it.isNotBlank() } ?: "3.1.0"
+    }.getOrNull()?.takeIf { it.isNotBlank() } ?: "3.2.0"
 
     /** 导入规则脚本（粘贴或文件内容），完成后刷新源列表。 */
     fun importSource(script: String, onResult: (String, Boolean) -> Unit) {

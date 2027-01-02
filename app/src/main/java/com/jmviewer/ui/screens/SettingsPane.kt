@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jmviewer.JMApp
 import com.jmviewer.ui.Action
+import com.jmviewer.ui.FeedbackPanel
 import com.jmviewer.ui.primary
 import com.jmviewer.ui.secondary
 import com.jmviewer.ui.target
@@ -81,6 +82,7 @@ internal fun SettingsPane(settings: SettingsViewModel) {
     var importing by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     var repoStatus by remember { mutableStateOf("") }
+    var feedbackOpen by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val currentVersion = remember { settings.currentVersionName() }
@@ -101,6 +103,35 @@ internal fun SettingsPane(settings: SettingsViewModel) {
             Text("XR漫画阅读器 · $currentVersion", color = secondary, fontSize = 14.sp)
             Box(Modifier.weight(1f))
             Text("免登录 · 本地收藏", color = secondary, fontSize = 14.sp)
+        }
+
+        Group("快速反馈") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    "遇到问题或有新功能想法？直接写给我们，自动附带版本和设备信息。",
+                    color = secondary,
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                Action(
+                    label = if (feedbackOpen) "收起" else "快速反馈",
+                    selected = feedbackOpen,
+                    onClick = { feedbackOpen = !feedbackOpen },
+                )
+            }
+            if (feedbackOpen) {
+                FeedbackPanel(
+                    contextHint = "设置页 · 当前漫画源：${activeSource.ifBlank { "未选择" }}",
+                    onClose = { feedbackOpen = false },
+                    showHeader = false,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
 
         Group("漫画源（内置 6 条 + 可自由导入）") {

@@ -157,6 +157,13 @@ internal class ComicSession(context: Context) {
     private var stripKnown = BooleanArray(0)
     private var stripTops = IntArray(1)
     private var stripAvgAspect = DEFAULT_ASPECT
+    /**
+     * 滚动模式实际使用的「一屏整页」列宽比（宽/高）。
+     * 使用页面比例而不是画面区比例：窗口保持竖屏页宽，长卷按整页高度居中铺开，
+     * 这样滚动模式不会变成宽屏，一屏也能看到完整一页。
+     */
+    private var stripColumnAspect = DEFAULT_ASPECT
+    private var stripColumnLocked = false
     private var stripToken = 0
     private val stripLock = Any()
     private val stripLoading = HashSet<String>()
@@ -277,7 +284,13 @@ internal class ComicSession(context: Context) {
     }
 
     /** 滚动：按窗口宽度的比例滚（拖拽手势用，f = 拖动像素 / 画面区宽度像素）。 */
-    fun scrollByWidthFraction(f: Float): Float = scrollBy(f * STRIP_W)
+    fun scrollByWidthFraction(f: Float): Float {
+        // 滚动列在画面区内等比居中，两侧可能有留白；按实际列宽换算，内容才会跟手。
+        val visibleFraction = if (widthMeters > 0f && heightMeters > 0f) {
+            (heightMeters * stripColumnAspect.coerceIn(.2f, 3f) / widthMeters).coerceIn(.05f, 1f)
+        } else 1f
+        return scrollBy(f * STRIP_W / visibleFraction)
+    }
 
     /** 滚动：按一屏高度的比例滚（按钮 / 滚轮用，f = 1 即整屏）。 */
     fun scrollByScreens(f: Float): Float = scrollBy(f * viewHeightPx())
@@ -317,7 +330,10 @@ internal class ComicSession(context: Context) {
             stripDepthLoading.clear()
         }
         stripN = list.size
-        val h = (STRIP_W / stripAvgAspect).roundToInt().coerceAtLeast(1)
+        stripColumnLocked = singleAspect > .05f
+        stripColumnAspect = if (stripColumnLocked) singleAspect.coerceIn(.2f, 3f) else DEFAULT_ASPECT
+        stripAvgAspect = stripColumnAspect
+        val h = (STRIP_W / stripColumnAspect).roundToInt().coerceAtLeast(1)
         stripHeights = IntArray(stripN) { h }
         stripKnown = BooleanArray(stripN)
         rebuildStripTops()
@@ -356,37 +372,63 @@ internal class ComicSession(context: Context) {
 
     /** 长卷铺满画面区宽度时，一屏能看到的虚拟像素高度。 */
     private fun viewHeightPx(): Float {
-        if (widthMeters <= 0f || heightMeters <= 0f) return 0f
-        return STRIP_W / (widthMeters / heightMeters)
+        val aspect = stripColumnAspect.coerceIn(.2f, 3f)
+        return if (aspect > 0f) STRIP_W / aspect else 0f
     }
 
     /** 某页解码完成后按真实宽高比修正它在长卷里的高度；视口上方的变化会平移视口，画面不跳。 */
     private fun updateStripHeight(index: Int, bmp: Bitmap) {
         if (index !in 0 until stripN) return
         val aspect = bmp.width.toFloat() / bmp.height.coerceAtLeast(1)
+        var columnChanged = false
+        if (!stripColumnLocked) {
+            stripColumnLocked = true
+            val candidate = aspect.coerceIn(.2f, 3f)
+            if (abs(candidate - stripColumnAspect) > .01f) {
+                val oldPage = pageIndexAt(scrollY)
+                val oldOffset = (scrollY - stripTops.getOrElse(oldPage) { 0 }).coerceAtLeast(0f)
+                stripColumnAspect = candidate
+                stripAvgAspect = candidate
+                columnChanged = true
+                val fallbackHeight = (STRIP_W / candidate).roundToInt().coerceAtLeast(1)
+                for (i in 0 until stripN) {
+                    if (!stripKnown[i]) stripHeights[i] = fallbackHeight
+                }
+                rebuildStripTops()
+                scrollY = (stripTops.getOrElse(oldPage) { 0 } + oldOffset).coerceAtLeast(0f)
+            }
+        }
         stripAvgAspect = (stripAvgAspect * 0.8f + aspect * 0.2f).coerceIn(0.2f, 3f)
-        if (stripKnown[index]) return
+        if (stripKnown[index]) {
+            if (columnChanged) presentScroll() else if (index in visibleRange()) refreshScrollBand()
+            return
+        }
         stripKnown[index] = true
         val h = (STRIP_W / aspect).roundToInt().coerceAtLeast(1)
         val delta = h - stripHeights[index]
-        if (delta == 0) return
+        if (delta == 0) {
+            if (columnChanged) presentScroll() else if (index in visibleRange()) refreshScrollBand()
+            return
+        }
         val topPage = pageIndexAt(scrollY)
+        val localOffset = (scrollY - stripTops.getOrElse(topPage) { 0 }).coerceAtLeast(0f)
         stripHeights[index] = h
         rebuildStripTops()
-        if (index < topPage) scrollY += delta
+        scrollY = (stripTops.getOrElse(topPage) { 0 } + localOffset).coerceAtLeast(0f)
+        if (columnChanged) presentScroll() else if (index in visibleRange()) refreshScrollBand()
     }
 
-    /** 滚动模式：按画面区宽高比建纹理与网格（始终铺满画面区），然后只上传当前可见段。 */
+    /** 滚动模式：按页面列宽比建纹理与等比居中的网格，然后只上传当前可见段。 */
     private fun presentScroll() {
         if (closed || !scrollMode) return
         if (stripN <= 0) return
         if (widthMeters <= 0f || heightMeters <= 0f) return
-        val boxAspect = widthMeters / heightMeters
+        val aspect = stripColumnAspect.coerceIn(.2f, 3f)
         options = options.copy(spanV = 1f, vStart = 0f, verticalFade = 0f)
         renderer?.configure(options)
-        contentAspect = boxAspect
-        if (renderer == null || abs(surfaceAspect - boxAspect) / boxAspect > .025f) {
-            ensureSurface(boxAspect)
+        contentAspect = aspect
+        if (renderer == null || abs(surfaceAspect - aspect) / aspect > .025f) {
+            ensureSurface(aspect)
         } else {
             rebuildMesh()
             refreshScrollBand()
@@ -504,10 +546,10 @@ internal class ComicSession(context: Context) {
             canvas.drawBitmap(
                 bmp,
                 Rect(0, sTop, bmp.width, sBottom),
-                RectF(0f, dTop, bw.toFloat(), dBottom),
+                // 相邻页共享边界时多铺 0.6px，下一页会盖上来，避免缩放取整留下 1px 亮/暗缝。
+                RectF(0f, dTop, bw.toFloat(), dBottom + if (j < heights.size - 1) .6f else 0f),
                 paint,
             )
-            if (j > 0) drawPageSeparator(canvas, dTop, bw.toFloat())
         }
         val out = ComicPage.pack(band, BAND_MAX_SIDE)
         band.recycle()
@@ -544,15 +586,6 @@ internal class ComicSession(context: Context) {
         } else if (h > size * 1.2f) {
             canvas.drawText("第 ${index + 1} 页", cx, cy + size * .35f, text)
         }
-        drawPageSeparator(canvas, top, width)
-    }
-
-    private fun drawPageSeparator(canvas: Canvas, y: Float, width: Float) {
-        if (y <= 1f) return
-        canvas.drawLine(0f, y, width, y, Paint().apply {
-            color = PLACEHOLDER_STRIPE
-            strokeWidth = 2f
-        })
     }
 
     /** 滚动模式：把可见段对应的深度按行拼出来（每页一张 SIDE×SIDE，整页深度）。缺页深度返回 null。 */
@@ -675,9 +708,9 @@ internal class ComicSession(context: Context) {
         if (closed) return
         val aspect = if (surfaceAspect > 0f) surfaceAspect else if (widthMeters > 0f) widthMeters / heightMeters else 0f
         if (aspect <= 0f || heightMeters <= 0f) return
-        // 滚动模式的长卷永远铺满整个画面区；翻页模式按页宽高比留白。
-        val meshW = if (scrollMode) widthMeters else minOf(widthMeters, heightMeters * aspect)
-        val meshH = if (scrollMode) heightMeters else meshW / aspect
+        // 两种模式都按内容宽高比在画面区内等比居中；滚动模式的内容比例是页面列宽比。
+        val meshW = minOf(widthMeters, heightMeters * aspect)
+        val meshH = meshW / aspect
         val next = try {
             MeshResource.createVideoPanel(meshW, meshH, CORNER_RADIUS)
         } catch (e: Throwable) {
@@ -1038,7 +1071,7 @@ internal class ComicSession(context: Context) {
             material.bindSurfaceRenderTexture(texture)
             val out = checkNotNull(texture.acquireSurface()) { "acquireSurface returned null" }
             surface = out
-            val meshW = if (scrollMode) widthMeters else if (heightMeters > 0f) minOf(widthMeters, heightMeters * aspect) else 1f
+            val meshW = if (heightMeters > 0f) minOf(widthMeters, heightMeters * aspect) else 1f
             val meshH = if (aspect > 0f) meshW / aspect else 1f
             val panelMesh = MeshResource.createVideoPanel(meshW.coerceAtLeast(.01f), meshH.coerceAtLeast(.01f), CORNER_RADIUS)
             mesh = panelMesh

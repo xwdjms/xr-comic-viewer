@@ -296,7 +296,7 @@ class SourceManager(
         val clean = url.trim()
         if (!clean.startsWith("http://") && !clean.startsWith("https://")) throw SourceException("请输入 http(s) 脚本地址")
         onStage("正在下载脚本…")
-        val text = http.newCall(Request.Builder().url(clean).header("User-Agent", "XR-Comic-Viewer/3.1").build()).execute()
+        val text = http.newCall(Request.Builder().url(clean).header("User-Agent", "XR-Comic-Viewer/3.2").build()).execute()
             .use { resp ->
                 if (!resp.isSuccessful) throw SourceException("下载失败：HTTP ${resp.code}")
                 resp.body?.string().orEmpty()
